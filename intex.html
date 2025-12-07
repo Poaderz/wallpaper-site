@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Personalized Wallpaper Generator — Instant Downloads</title>
+  <meta name="description" content="Create and download personalized phone wallpapers. Add a PayPal.Me link to sell instantly." />
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#9aa4b2;color-scheme:dark}
+    *{box-sizing:border-box}
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,#071024 0%, #071627 100%);color:#dfe9f3;margin:0;min-height:100vh;padding:28px}
+    .wrap{max-width:980px;margin:0 auto}
+    header{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
+
+    .card{background:rgba(255,255,255,0.03);border-radius:12px;padding:16px}
+    label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+    input[type=text],select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .row{display:flex;gap:10px}
+    button{background:var(--accent);color:#022;border:none;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .templates{display:flex;gap:8px;margin-top:8px}
+    .tpl{width:80px;height:160px;border-radius:8px;overflow:hidden;cursor:pointer;border:2px solid transparent}
+    .tpl.selected{outline:3px solid rgba(6,182,212,0.12);transform:scale(1.02)}
+    .small{font-size:13px;color:var(--muted);margin-top:6px}
+
+    /* preview pane */
+    .preview{display:flex;flex-direction:column;align-items:center;gap:12px}
+    .phone{width:320px;height:640px;border-radius:28px;background:#000;border:10px solid rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:center}
+    canvas{width:300px;height:600px;border-radius:18px;background:#111}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    @media (max-width:980px){.grid{grid-template-columns:1fr;}
+      .phone{width:280px;height:560px}
+      canvas{width:260px;height:520px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Personalized Wallpaper Generator</h1>
+        <p class="lead">Create a phone wallpaper with a custom name, preview it instantly, and download. Add your PayPal.Me link to sell.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div>
+          <label for="name">Enter name (or short phrase)</label>
+          <input id="name" type="text" placeholder="e.g. Jayden" value="Jayden" />
+        </div>
+
+        <div style="margin-top:12px">
+          <label for="fontSelect">Font style</label>
+          <select id="fontSelect">
+            <option value="bold">Bold Sans</option>
+            <option value="script">Flowing Script</option>
+            <option value="mono">Modern Mono</option>
+          </select>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+          <div style="flex:1">
+            <label for="accent">Accent color</label>
+            <input id="accent" type="color" value="#06b6d4" />
+          </div>
+          <div style="width:120px">
+            <label for="size">Text size</label>
+            <select id="size"><option value="64">Large</option><option value="48">Medium</option><option value="36">Small</option></select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Choose a template</label>
+          <div class="templates">
+            <div class="tpl selected" data-template="grad" id="tpl-grad" title="Gradient">
+              <svg width="80" height="160" viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><rect width="80" height="160" rx="8" fill="url(#g1)"/></svg>
+            </div>
+            <div class="tpl" data-template="shape" id="tpl-shape" title="Geometric">
+              <svg width="80" height="160" viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="160" rx="8" fill="#071827"/><circle cx="20" cy="40" r="18" fill="#06b6d4" opacity="0.9"/><rect x="40" y="60" width="28" height="28" rx="6" fill="#8b5cf6" opacity="0.95"/></svg>
+            </div>
+            <div class="tpl" data-template="photo" id="tpl-photo" title="Photo-style">
+              <svg width="80" height="160" viewBox="0 0 80 160" xmlns="http://www.w3.org/2000/svg"><rect width="80" height="160" rx="8" fill="#051025"/><path d="M0 120 Q40 80 80 120 L80 160 L0 160 Z" fill="#0ea5a4" opacity="0.12"/></svg>
+            </div>
+          </div>
+          <div class="small">Tip: keep names short (1–2 words) for best results.</div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:8px">
+          <button id="download">Download PNG</button>
+          <button class="btn-ghost" id="downloadHigh">Download High-Res</button>
+        </div>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+
+        <div>
+          <label for="paypal">Your PayPal.Me link (optional)</label>
+          <input id="paypal" type="text" placeholder="https://paypal.me/YourName or paypal.me/YourName" />
+          <div class="small">Enter your PayPal.Me link and a price — the Buy button will open PayPal with the amount. You must configure PayPal account to accept payments.</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+          <input id="price" type="text" placeholder="Price (USD) e.g. 3.99" style="width:140px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit" />
+          <button id="buy">Buy & Open PayPal</button>
+        </div>
+
+        <div style="margin-top:14px;font-size:13px;color:var(--muted)">
+          <strong>How to sell overnight:</strong>
+          <ol style="padding-left:18px;margin:6px 0">
+            <li>Set your PayPal.Me link above.</li>
+            <li>Tell buyers to pay exactly the price you set, then return here to download.</li>
+            <li>For automated delivery, connect a server or use Gumroad/Stripe to accept payments and deliver the file.</li>
+          </ol>
+        </div>
+      </section>
+
+      <aside class="card preview">
+        <div style="text-align:center"><strong>Live Preview</strong><div class="small">Tap the template to change</div></div>
+        <div class="phone" role="img" aria-label="phone preview">
+          <canvas id="canvas" width="750" height="1500"></canvas>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn-ghost" id="shareSample">Share Sample</button>
+          <button id="downloadQuick">Quick Download (web-sized)</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      Pro tip: post a short TikTok showing a 10–20s reveal of the design and link this page in your bio. Use hashtags: #wallpaper #custom #aesthetic
+    </footer>
+  </div>
+
+  <script>
+    // Basic app: previews and exports wallpaper PNGs client-side.
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const nameInput = document.getElementById('name');
+    const fontSelect = document.getElementById('fontSelect');
+    const accent = document.getElementById('accent');
+    const sizeSelect = document.getElementById('size');
+    const templates = document.querySelectorAll('.tpl');
+    let selectedTemplate = 'grad';
+
+    function draw(){
+      // clear
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      // background base
+      if(selectedTemplate==='grad'){
+        const g = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+        g.addColorStop(0, accent.value);
+        g.addColorStop(1, '#6366f1');
+        ctx.fillStyle = g;
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+      } else if(selectedTemplate==='shape'){
+        ctx.fillStyle = '#071827';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        // circles
+        ctx.fillStyle = accent.value;
+        for(let i=0;i<6;i++){
+          ctx.globalAlpha = 0.12 + (i%2)*0.06;
+          ctx.beginPath();
+          ctx.arc(120 + i*90, 180 + (i%3)*160, 160 - i*18, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        // photo-like: gentle texture
+        ctx.fillStyle = '#051025';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = accent.value;
+        ctx.globalAlpha = 0.08;
+        for(let i=0;i<200;i++){
+          ctx.beginPath();
+          ctx.arc(Math.random()*canvas.width, Math.random()*canvas.height, Math.random()*90,0,Math.PI*2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Add subtle vignette
+      const vign = ctx.createRadialGradient(canvas.width/2,canvas.height/2,canvas.width/6,canvas.width/2,canvas.height/2,canvas.width);
+      vign.addColorStop(0,'rgba(0,0,0,0)');
+      vign.addColorStop(1,'rgba(0,0,0,0.25)');
+      ctx.fillStyle = vign;
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // Text
+      const text = (nameInput.value || 'Your Name').toUpperCase();
+      const size = parseInt(sizeSelect.value,10) || 64;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fff';
+
+      // font choices
+      if(fontSelect.value==='bold'){
+        ctx.font = `700 ${size}px Inter, system-ui, -apple-system, 'Segoe UI', Roboto`;
+        ctx.shadowColor = 'rgba(0,0,0,0.4)';
+        ctx.shadowBlur = 12;
+      } else if(fontSelect.value==='script'){
+        ctx.font = `700 ${size}px "Brush Script MT", "Pacifico", cursive`;
+        ctx.shadowColor = 'rgba(0,0,0,0.25)';
+        ctx.shadowBlur = 8;
+      } else {
+        ctx.font = `600 ${size}px "SFMono-Regular", ui-monospace, monospace`;
+        ctx.shadowColor = 'rgba(0,0,0,0.3)';
+        ctx.shadowBlur = 6;
+      }
+
+      // accent underline / small accent
+      ctx.fillStyle = '#fff';
+      // draw text slightly above center
+      ctx.fillText(text, canvas.width/2, canvas.height/2 - 40);
+
+      // accent bar below
+      ctx.fillStyle = accent.value;
+      ctx.fillRect(canvas.width/2 - 160, canvas.height/2 + 10, 320, 16);
+
+      // small tag
+      ctx.font = '400 26px Inter, system-ui';
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillText('custom • instant', canvas.width/2, canvas.height/2 + 60);
+      ctx.shadowBlur = 0;
+    }
+
+    // update when inputs change
+    [nameInput,fontSelect,accent,sizeSelect].forEach(el=>el.addEventListener('input',draw));
+    templates.forEach(t=>t.addEventListener('click', e=>{
+      templates.forEach(x=>x.classList.remove('selected'));
+      t.classList.add('selected');
+      selectedTemplate = t.dataset.template;
+      draw();
+    }));
+
+    // downloads
+    function downloadImage(scale=1){
+      // create an offscreen canvas for higher-res if requested
+      const w = 750*scale, h = 1500*scale;
+      const tmp = document.createElement('canvas');
+      tmp.width = w; tmp.height = h;
+      const tctx = tmp.getContext('2d');
+
+      // draw using same rules but scaled
+      // background
+      if(selectedTemplate==='grad'){
+        const g = tctx.createLinearGradient(0,0,w,h);
+        g.addColorStop(0, accent.value);
+        g.addColorStop(1, '#6366f1');
+        tctx.fillStyle = g;
+        tctx.fillRect(0,0,w,h);
+      } else if(selectedTemplate==='shape'){
+        tctx.fillStyle = '#071827';
+        tctx.fillRect(0,0,w,h);
+        tctx.fillStyle = accent.value;
+        for(let i=0;i<6;i++){
+          tctx.globalAlpha = 0.12 + (i%2)*0.06;
+          tctx.beginPath();
+          tctx.arc(120*scale + i*90*scale, 180*scale + (i%3)*160*scale, (160 - i*18)*scale, 0, Math.PI*2);
+          tctx.fill();
+        }
+        tctx.globalAlpha = 1;
+      } else {
+        tctx.fillStyle = '#051025';
+        tctx.fillRect(0,0,w,h);
+        tctx.fillStyle = accent.value;
+        tctx.globalAlpha = 0.08;
+        for(let i=0;i<200;i++){
+          tctx.beginPath();
+          tctx.arc(Math.random()*w, Math.random()*h, Math.random()*90*scale,0,Math.PI*2);
+          tctx.fill();
+        }
+        tctx.globalAlpha = 1;
+      }
+      const vign = tctx.createRadialGradient(w/2,h/2,w/6,w/2,h/2,w);
+      vign.addColorStop(0,'rgba(0,0,0,0)');
+      vign.addColorStop(1,'rgba(0,0,0,0.25)');
+      tctx.fillStyle = vign;
+      tctx.fillRect(0,0,w,h);
+
+      const text = (nameInput.value || 'Your Name').toUpperCase();
+      const size = parseInt(sizeSelect.value,10) * scale || 64*scale;
+      tctx.textAlign = 'center';
+      tctx.fillStyle = '#fff';
+
+      if(fontSelect.value==='bold'){
+        tctx.font = `700 ${size}px Inter, system-ui, -apple-system, 'Segoe UI', Roboto`;
+        tctx.shadowColor = 'rgba(0,0,0,0.4)';
+        tctx.shadowBlur = 12*scale;
+      } else if(fontSelect.value==='script'){
+        tctx.font = `700 ${size}px "Brush Script MT", "Pacifico", cursive`;
+        tctx.shadowColor = 'rgba(0,0,0,0.25)';
+        tctx.shadowBlur = 8*scale;
+      } else {
+        tctx.font = `600 ${size}px "SFMono-Regular", ui-monospace, monospace`;
+        tctx.shadowColor = 'rgba(0,0,0,0.3)';
+        tctx.shadowBlur = 6*scale;
+      }
+
+      tctx.fillText(text, w/2, h/2 - 40*scale);
+      tctx.fillStyle = accent.value;
+      tctx.fillRect(w/2 - 160*scale, h/2 + 10*scale, 320*scale, 16*scale);
+      tctx.font = '400 ' + (26*scale) + 'px Inter, system-ui';
+      tctx.fillStyle = 'rgba(255,255,255,0.8)';
+      tctx.fillText('custom • instant', w/2, h/2 + 60*scale);
+
+      return tmp.toDataURL('image/png');
+    }
+
+    document.getElementById('download').addEventListener('click', ()=>{
+      const data = downloadImage(1);
+      const a = document.createElement('a');
+      a.href = data; a.download = (nameInput.value||'wallpaper') + '.png';
+      a.click();
+    });
+    document.getElementById('downloadHigh').addEventListener('click', ()=>{
+      const data = downloadImage(2); // 2x for higher res
+      const a = document.createElement('a');
+      a.href = data; a.download = (nameInput.value||'wallpaper') + '-2x.png';
+      a.click();
+    });
+    document.getElementById('downloadQuick').addEventListener('click', ()=>{
+      const data = downloadImage(0.5);
+      const a = document.createElement('a');
+      a.href = data; a.download = (nameInput.value||'wallpaper') + '-web.png';
+      a.click();
+    });
+
+    // buy button: opens PayPal.Me if configured
+    document.getElementById('buy').addEventListener('click', ()=>{
+      const link = document.getElementById('paypal').value.trim();
+      const price = document.getElementById('price').value.trim();
+      if(!link){ alert('Please enter your PayPal.Me link first.'); return; }
+      if(!price || isNaN(parseFloat(price))){ alert('Please enter a numeric price.'); return; }
+      // normalize
+      let normalized = link;
+      if(!normalized.startsWith('http')) normalized = 'https://' + normalized.replace(/^\/+/, '');
+      // PayPal.Me usage: https://paypal.me/YourName/3.99
+      if(!normalized.includes('paypal.me')){
+        // try to accept either the bare username or a full link
+        if(!normalized.includes('paypal')){
+          normalized = 'https://paypal.me/' + normalized.replace(/^https?:\/\//,'');
+        }
+      }
+      // open pay link with price
+      const payUrl = normalized.replace(/\/+$/,'') + '/' + encodeURIComponent(price);
+      window.open(payUrl, '_blank');
+    });
+
+    // share sample - copies image to clipboard (if supported)
+    document.getElementById('shareSample').addEventListener('click', async ()=>{
+      try{
+        const data = downloadImage(0.5);
+        const res = await fetch(data);
+        const blob = await res.blob();
+        await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+        alert('Sample copied to clipboard — paste into chat or social!');
+      }catch(e){
+        alert('Unable to copy image. You can still download it.');
+      }
+    });
+
+    // initialize
+    draw();
+  </script>
+</body>
+</html>
